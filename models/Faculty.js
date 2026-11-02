@@ -1,0 +1,56 @@
+const mongoose=require("mongoose");
+const facultySchema=new mongoose.Schema(
+    {
+        name:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        email:{
+            type:String,
+            required:true,
+            unique:true,
+            lowercase:true,
+            trim:true
+        },
+        password:{
+            type:String,
+            required:true,
+            select:false
+        },
+        employeeId:{
+            type:String,
+            required:true,
+            unique:true,
+            trim:true,
+            lowercase:true
+        },
+        specialization:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        department:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        experience:{
+            type:Number,
+            required:true,
+            min:0
+        },
+    
+        role:{
+            type:String,
+            enum:["faculty","admin"],
+            default:"faculty"
+        }
+        
+    },
+    {timestamps:true}
+);
+module.exports=mongoose.model("Faculty",facultySchema);

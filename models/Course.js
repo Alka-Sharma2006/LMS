@@ -1,0 +1,38 @@
+const mongoose=require("mongoose");
+const courseSchema=new mongoose.Schema(
+    {
+        courseName:{
+            type:String,
+            required:true,
+            trim:true,
+            unique:true,
+            lowercase:true
+        },
+        courseCode:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        description:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        department:{
+            type:String,
+            required:true,
+            trim:true,
+            lowercase:true
+        },
+        semester:{
+            type:Number,
+            required:true,
+            min:1,
+            max:8
+        }  
+    },
+    {timestamps:true}
+);
+module.exports=mongoose.model("Course",courseSchema);
