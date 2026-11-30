@@ -25,8 +25,8 @@ frontend/
 │   └── favicon.svg
 ├── src/
 │   ├── api/
-│   │   ├── axiosInstance.js     # Centralized Axios instance & error/token interceptors
-│   │   ├── authApi.js           # /login, /faculty-login, /register, /me
+│   │   ├── axiosInstance.js     # Centralized Axios instance with cookie credentials
+│   │   ├── authApi.js           # /login, /faculty-login, /logout, /me
 │   │   ├── studentApi.js        # Student CRUD services
 │   │   ├── facultyApi.js        # Faculty CRUD services
 │   │   └── courseApi.js         # Course CRUD services
@@ -36,7 +36,7 @@ frontend/
 │   │   ├── layout/              # Navbar, Sidebar
 │   │   └── tables/              # DataTable, Pagination, StudentRow, FacultyRow
 │   ├── context/
-│   │   ├── AuthContext.jsx      # Global auth user, role, token verification, login/logout
+│   │   ├── AuthContext.jsx      # Global auth user, role, cookie session, login/logout
 │   │   └── ToastContext.jsx     # Notification toasts
 │   ├── hooks/
 │   │   ├── useAuth.js
@@ -96,13 +96,15 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-Default `.env`:
+Development `.env`:
 
 ```env
 VITE_API_BASE_URL=/api/auth
 ```
 
-> **Note on CORS & Vite Proxy:** The existing backend (`server.js`) does not configure CORS middleware. `vite.config.js` includes a dev proxy forwarding `/api/*` to `http://localhost:5000`, allowing seamless local API requests without modifying the backend. For production deployments, serve the frontend behind a reverse proxy on the same origin or configure CORS on the backend.
+The Vite development server proxies `/api/*` to `http://localhost:5000`. Production builds use `.env.production`, which points to `https://lms-3yx0.onrender.com/api/auth`. If configuring the frontend service directly in Render, set `VITE_API_BASE_URL` to that same backend URL.
+
+For the backend Render service, set `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL=https://lms-1-et44.onrender.com`, and the service-provided `PORT`. Do not put backend secrets in frontend variables. Production CORS accepts only the configured frontend origin and credentials; the HTTP-only `lms_token` cookie is secure in production. The frontend and backend Render subdomains are same-site, so the existing `SameSite=Lax` cookie policy is appropriate.
 
 ---
 
@@ -156,13 +158,9 @@ npm run preview
 
 ---
 
-## Backend Integration Notes & Documented Gaps
+## Backend Integration Notes
 
-Because the backend was kept strictly unmodified, the frontend accommodates and documents these existing backend behaviors:
-
-1. **Course Update Authorization (`Routes/authRoutes.js#L24`):** `PUT /api/auth/course/:id` currently specifies `authorizeRoles("student")` instead of `authorizeRoles("faculty", "admin")`. As a result, updating a course as Admin returns HTTP `403` from the backend until that route middleware is fixed on the backend.
-2. **Session Verification (`Controller/authController.js#L185-L202`):** `GET /api/auth/me` only queries the `Student` model. On page refresh, `AuthContext` decodes the JWT `id` and `role` client-side to verify `student` sessions via `GET /api/auth/me` and `faculty`/`admin` sessions via `GET /api/auth/faculty/:id`.
-3. **Student Update Fields (`Controller/studentController.js#L115-L133`):** When `role` is `admin` or `faculty`, `updateStudent` only persists `email`, `department`, `semester`, and `status`. When `role` is `student`, `PUT /api/auth/me` updates `name`, `phone`, `dob`, `gender`, and `address`.
-4. **Empty Collection Responses:** `GET /students`, `GET /faculty`, and `GET /courses` return HTTP `404` when empty. The API service layer normalizes those `404` responses to `[]` so the UI renders clean empty states.
-5. **Course Enrollments & Instructor Links:** `Course`, `Student`, and `Faculty` schemas do not define foreign key references for enrollments or assigned instructors. The frontend derives cohort students and department instructors using `department` (and `semester` for student cohorts).
-6. **Faculty Route Protection (`Routes/authRoutes.js#L29-L33`):** Faculty CRUD endpoints do not enforce `validateToken` / `authorizeRoles` on the backend; the frontend restricts Faculty management UI and routes strictly to `admin`.
+- Authentication routes are mounted under `/api/auth`. Student login uses `POST /login`; faculty and admin login use `POST /faculty-login`. The server issues the HTTP-only `lms_token` cookie, and `GET /me` resolves student, faculty, and admin accounts.
+- `GET /courses` returns `{ message, courses }`. The same endpoint is available to all three roles. Course creation and updates are restricted by the backend to faculty and admin; students have read-only access.
+- Empty student, faculty, and course collections are returned as empty arrays in their respective response properties, not as `404` responses.
+- Student and faculty CRUD endpoints enforce the role rules declared in `Routes/authRoutes.js`. Course, student, and faculty records are not linked by enrollment or instructor references; the UI derives cohort and department views from department and semester fields.

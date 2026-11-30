@@ -21,7 +21,7 @@ export default function StudentCoursesPage() {
 
   const { data: courses = [], isLoading, isError, error, refetch } = useCourses();
 
-  const [scope, setScope] = useState('my-term');
+  const [scope, setScope] = useState('all');
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 250);
   const [departmentFilter, setDepartmentFilter] = useState('all');

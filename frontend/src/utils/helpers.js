@@ -1,26 +1,3 @@
-/**
- * Safely decode the payload of a JWT without verifying signature (client-side metadata only).
- */
-export function decodeJwtPayload(token) {
-  if (!token || typeof token !== 'string') return null;
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-    const json = atob(padded);
-    return JSON.parse(json);
-  } catch {
-    return null;
-  }
-}
-
-export function isTokenExpired(token) {
-  const payload = decodeJwtPayload(token);
-  if (!payload || !payload.exp) return true;
-  return payload.exp * 1000 <= Date.now();
-}
-
 export function formatDate(dateString) {
   if (!dateString) return '—';
   const date = new Date(dateString);

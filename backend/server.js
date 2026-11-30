@@ -7,14 +7,17 @@ const cors=require("cors");
 const cookieParser=require("cookie-parser");
 const app=express();
 
-// CORS — allow requests from the Vite dev server and any same-origin production deployment
+const isProduction = process.env.NODE_ENV === "production";
+if (isProduction && !process.env.FRONTEND_URL) {
+    throw new Error("FRONTEND_URL must be set to the frontend origin in production");
+}
+
+const allowedOrigins = isProduction
+    ? [process.env.FRONTEND_URL]
+    : ["http://localhost:5173", "http://localhost:4173", process.env.FRONTEND_URL].filter(Boolean);
+
 app.use(cors({
     origin: (origin, callback) => {
-        const allowedOrigins = [
-            "http://localhost:5173",
-            "http://localhost:4173",
-            process.env.FRONTEND_URL
-        ].filter(Boolean);
         callback(null, !origin || allowedOrigins.includes(origin));
     },
     credentials: true,

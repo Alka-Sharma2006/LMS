@@ -39,7 +39,7 @@ export default function FacultyCoursesPage() {
   const updateCourse = useUpdateCourse();
   const deleteCourse = useDeleteCourse();
 
-  const [scope, setScope] = useState('department');
+  const [scope, setScope] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 250);
