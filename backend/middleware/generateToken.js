@@ -1,60 +1,28 @@
-const jwt=require('jsonwebtoken');
-const generateToken=(user)=>{
+
+const jwt = require("jsonwebtoken");
+
+const generateToken = (user) => {
+
     if (!process.env.JWT_SECRET) {
         throw new Error("JWT_SECRET is not configured");
     }
-    const payload={
-        id:user._id,
-        role:user.role
+
+    if (!user || !user._id || !user.role) {
+        throw new Error("Invalid user data for token generation");
+    }
+
+    const payload = {
+        id: user._id.toString(),
+        role: user.role
     };
-    const token=jwt.sign(payload,process.env.JWT_SECRET,{
-        expiresIn:'7d'})
-    return token;
+
+    return jwt.sign(
+        payload,
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "7d"
+        }
+    );
 };
-module.exports={generateToken};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Jab student login karta hai, tumhare authController.js mein password verify hone ke baad token generate karna hota hai. isliye export
+module.exports = { generateToken };

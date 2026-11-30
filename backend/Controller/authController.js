@@ -8,25 +8,34 @@ const { generateToken } = require("../middleware/generateToken");
 const COOKIE_NAME = "lms_token";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
-// SET AUTH COOKIE
-const setAuthCookie = (res, token) => {
-    res.cookie(COOKIE_NAME, token, {
+// ======================================
+// COOKIE CONFIGURATION
+// ======================================
+
+const getCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+
+    return {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
         maxAge: COOKIE_MAX_AGE,
         path: "/"
-    });
+    };
 };
 
-// CLEAR AUTH COOKIE
+// SET COOKIE
+const setAuthCookie = (res, token) => {
+    res.cookie(COOKIE_NAME, token, getCookieOptions());
+};
+
+// CLEAR COOKIE
 const clearAuthCookie = (res) => {
-    res.clearCookie(COOKIE_NAME, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/"
-    });
+    const options = { ...getCookieOptions() };
+
+    delete options.maxAge;
+
+    res.clearCookie(COOKIE_NAME, options);
 };
 
 
@@ -38,7 +47,12 @@ exports.loginStudent = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        if (!email || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
@@ -51,6 +65,12 @@ exports.loginStudent = async (req, res) => {
         if (!student) {
             return res.status(401).json({
                 message: "Invalid email or password"
+            });
+        }
+
+        if (student.role !== "student") {
+            return res.status(403).json({
+                message: "This account cannot use the student portal"
             });
         }
 
@@ -97,14 +117,18 @@ exports.loginFaculty = async (req, res) => {
     try {
         const { email, password, role: requestedRole } = req.body;
 
-        if (!email || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
         if (
-            requestedRole &&
             !["faculty", "admin"].includes(requestedRole)
         ) {
             return res.status(400).json({
@@ -133,19 +157,14 @@ exports.loginFaculty = async (req, res) => {
             });
         }
 
-        if (
-            requestedRole &&
-            faculty.role !== requestedRole
-        ) {
+        if (faculty.role !== requestedRole) {
             return res.status(403).json({
                 message: `This account cannot use the ${requestedRole} portal`
             });
         }
 
-        // Generate token with actual database role
         const token = generateToken(faculty);
 
-        // Store token in HTTP-only cookie
         setAuthCookie(res, token);
 
         return res.status(200).json({
@@ -163,7 +182,7 @@ exports.loginFaculty = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("FACULTY/ADMIN LOGIN ERROR:", error);
+        console.error("FACULTY / ADMIN LOGIN ERROR:", error);
 
         return res.status(500).json({
             message: "Internal server error"
@@ -173,61 +192,47 @@ exports.loginFaculty = async (req, res) => {
 
 
 // ======================================
-// GET CURRENT LOGGED-IN USER
+// GET CURRENT USER
 // ======================================
 
 exports.getCurrentUser = async (req, res) => {
     try {
-
         if (!req.user || !req.user.id || !req.user.role) {
             return res.status(401).json({
                 message: "Authentication required"
             });
         }
 
-        // STUDENT
+        let user = null;
+
         if (req.user.role === "student") {
-
-            const student = await Student.findById(
-                req.user.id
-            ).select("-password");
-
-            if (!student) {
-                return res.status(404).json({
-                    message: "Student not found"
-                });
-            }
-
-            return res.status(200).json({
-                message: "Current user fetched successfully",
-                user: student
-            });
+            user = await Student.findById(req.user.id)
+                .select("-password");
         }
 
-        // FACULTY OR ADMIN
-        if (
+        else if (
             req.user.role === "faculty" ||
             req.user.role === "admin"
         ) {
+            user = await Faculty.findById(req.user.id)
+                .select("-password");
+        }
 
-            const faculty = await Faculty.findById(
-                req.user.id
-            ).select("-password");
-
-            if (!faculty) {
-                return res.status(404).json({
-                    message: "Account not found"
-                });
-            }
-
-            return res.status(200).json({
-                message: "Current user fetched successfully",
-                user: faculty
+        else {
+            return res.status(403).json({
+                message: "Invalid user role"
             });
         }
 
-        return res.status(403).json({
-            message: "Invalid user role"
+        if (!user) {
+            return res.status(404).json({
+                message: "Account not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Current user fetched successfully",
+            user
         });
 
     } catch (error) {
@@ -246,7 +251,6 @@ exports.getCurrentUser = async (req, res) => {
 
 exports.logout = async (req, res) => {
     try {
-
         clearAuthCookie(res);
 
         return res.status(200).json({

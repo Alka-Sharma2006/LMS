@@ -1,26 +1,33 @@
 
 const jwt = require("jsonwebtoken");
+
 const Student = require("../models/Student");
 const Faculty = require("../models/Faculty");
+
+const COOKIE_NAME = "lms_token";
+
 const validateToken = async (req, res, next) => {
     try {
+
         if (!process.env.JWT_SECRET) {
             return res.status(500).json({
-                message: "Server authentication is not configured"
+                message: "JWT_SECRET is not configured"
             });
         }
-        // Read token from HTTP-only cookie
-        const token = req.cookies?.lms_token;
+
+        const token = req.cookies?.[COOKIE_NAME];
+
         if (!token) {
             return res.status(401).json({
                 message: "Access denied. Token required."
             });
         }
-        // Verify JWT
+
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
+
         if (
             !decoded.id ||
             !["student", "faculty", "admin"].includes(decoded.role)
@@ -30,7 +37,6 @@ const validateToken = async (req, res, next) => {
             });
         }
 
-        // Find account according to role
         const Account =
             decoded.role === "student" ? Student : Faculty;
 
@@ -43,7 +49,6 @@ const validateToken = async (req, res, next) => {
             });
         }
 
-        // Verify current database role
         if (account.role !== decoded.role) {
             return res.status(403).json({
                 message: "Role mismatch. Please login again."
@@ -58,6 +63,7 @@ const validateToken = async (req, res, next) => {
         next();
 
     } catch (error) {
+
         console.error("AUTHENTICATION ERROR:", error.message);
 
         if (
