@@ -1,0 +1,16 @@
+import{c as r,j as e}from"./index-C40jhk7q.js";import{S as g,P as N}from"./Pagination-DrMBxuGK.js";import{a as k}from"./EmptyState-r61_SBOv.js";/**
+ * @license lucide-react v0.487.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const _=[["path",{d:"M12 5v14",key:"s699le"}],["path",{d:"m19 12-7 7-7-7",key:"1idqje"}]],D=r("arrow-down",_);/**
+ * @license lucide-react v0.487.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const M=[["path",{d:"m21 16-4 4-4-4",key:"f6ql7i"}],["path",{d:"M17 20V4",key:"1ejh1v"}],["path",{d:"m3 8 4-4 4 4",key:"11wl7u"}],["path",{d:"M7 4v16",key:"1glfcx"}]],q=r("arrow-up-down",M);/**
+ * @license lucide-react v0.487.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const A=[["path",{d:"m5 12 7-7 7 7",key:"hav0vg"}],["path",{d:"M12 19V5",key:"x0mq9r"}]],$=r("arrow-up",A);function T({columns:o,data:l,renderRow:d,searchValue:n,onSearchChange:t,searchPlaceholder:c="Search...",filters:a=null,sortField:x,sortDirection:m,onSort:i,currentPage:p=1,totalPages:h=1,totalItems:u=0,pageSize:w=8,onPageChange:f,emptyTitle:j="No records found",emptyDescription:b="Try adjusting your search or filter criteria.",emptyAction:y=null}){return e.jsxs("div",{className:"overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs",children:[(t||a)&&e.jsxs("div",{className:"flex flex-col gap-3 border-b border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-center sm:justify-between",children:[t&&e.jsxs("div",{className:"relative w-full sm:max-w-xs",children:[e.jsx(g,{className:"pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"}),e.jsx("input",{type:"search",value:n,onChange:s=>t(s.target.value),placeholder:c,className:"w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"})]}),a&&e.jsx("div",{className:"flex flex-wrap items-center gap-2.5",children:a})]}),l.length===0?e.jsx("div",{className:"p-6",children:e.jsx(k,{title:j,description:b,action:y})}):e.jsx("div",{className:"overflow-x-auto",children:e.jsxs("table",{className:"min-w-full divide-y divide-slate-200 text-left text-sm",children:[e.jsx("thead",{className:"bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500",children:e.jsx("tr",{children:o.map(s=>{const v=x===s.key;return e.jsx("th",{className:`px-5 py-3.5 ${s.className||""}`,children:s.sortable&&i?e.jsxs("button",{type:"button",onClick:()=>i(s.key),className:"inline-flex cursor-pointer items-center gap-1 hover:text-slate-800",children:[s.label,v?m==="asc"?e.jsx($,{className:"h-3.5 w-3.5 text-indigo-600"}):e.jsx(D,{className:"h-3.5 w-3.5 text-indigo-600"}):e.jsx(q,{className:"h-3.5 w-3.5 opacity-50"})]}):s.label},s.key)})})}),e.jsx("tbody",{className:"divide-y divide-slate-100 bg-white",children:l.map(s=>d(s))})]})}),e.jsx(N,{currentPage:p,totalPages:h,totalItems:u,pageSize:w,onPageChange:f})]})}export{T as D};
