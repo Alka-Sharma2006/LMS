@@ -1,0 +1,6 @@
+import{c as a,u as r,j as e,L as o,g as c}from"./index-DjidYSo6.js";import{B as d}from"./Button-Dzu1p7-G.js";/**
+ * @license lucide-react v0.487.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const l=[["path",{d:"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",key:"oel41y"}],["path",{d:"M12 8v4",key:"1got3b"}],["path",{d:"M12 16h.01",key:"1drbdi"}]],n=a("shield-alert",l);function x(){const{role:t}=r(),s=c(t);return e.jsx("div",{className:"flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center",children:e.jsxs("div",{className:"max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm",children:[e.jsx("div",{className:"mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600",children:e.jsx(n,{className:"h-6 w-6"})}),e.jsx("h1",{className:"text-xl font-bold text-slate-900",children:"Access Restricted"}),e.jsx("p",{className:"mt-2 text-sm text-slate-600",children:"Your current role does not have permission to view this page."}),e.jsx("div",{className:"mt-6",children:e.jsx(o,{to:s,children:e.jsx(d,{children:"Return to Dashboard"})})})]})})}export{x as default};
